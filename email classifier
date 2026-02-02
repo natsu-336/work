@@ -1,0 +1,56 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+
+data=pd.read_csv('spam.csv',encoding='latin-1')
+
+#dropping useless columns
+data=data[['v1','v2']]
+data.columns=['category','message']
+
+print(data.head())
+
+#for no of rows and coulums
+print(data.shape)
+
+#dropping duplicate data
+data.drop_duplicates(inplace=True)
+
+#after dropping duplicates
+print(data.shape)
+
+#for checking null values
+print(data.isnull().sum())
+
+print(data.head(10))
+
+#replacing ham into not spam
+data ['category']=data['category'].replace(['ham','spam'],['not spam','spam'])
+
+print(data.head(10))
+
+mess=data["message"]
+cat=data["category"]
+
+(mess_train,mess_test,cat_train,cat_test)=train_test_split(mess,cat,test_size=0.2)
+
+cv=CountVectorizer(stop_words='english')
+
+cv.fit_transform(mess_train)
+features=cv.fit_transform(mess_train)
+
+#creating the model
+model=MultinomialNB()
+
+model.fit(features,cat_train)
+
+#Testing the model
+features_test=cv.transform(mess_test)
+
+print(model.score(features_test,cat_test))
+
+#predicting in real time
+message=cv.transform(['congratulations,you won a lottery']).toarray()
+result=model.predict(message)
+print(result)
